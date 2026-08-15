@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تنبيه اتصال</title>
+
+    <style>
+        :root {
+            --bg-color: #030305;
+            --skull-color: #e2e8f0;
+            --accent-red: #dc2626;
+            --panel-bg: rgba(10, 10, 12, 0.88);
+            --text-main: #f8fafc;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* جدار الإشعارات الكثيفة */
+        #notification-wall {
+            position: fixed;
+            top: 10px; left: 10px; right: 10px; bottom: 10px;
+            z-index: 10002;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .spooky-toast {
+            background: var(--panel-bg);
+            border: 1px solid rgba(220, 38, 38, 0.5);
+            border-right: 4px solid var(--accent-red);
+            backdrop-filter: blur(8px);
+            padding: 10px 14px;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(220, 38, 38, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            animation: glitchPop 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            pointer-events: auto;
+            max-width: 420px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        @keyframes glitchPop {
+            0% { transform: scale(0.5) translateX(-50px); opacity: 0; }
+            50% { transform: scale(1.1) translateX(10px); }
+            100% { transform: scale(1) translateX(0); opacity: 1; }
+        }
+
+        .toast-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toast-info svg {
+            width: 20px;
+            height: 20px;
+            fill: var(--accent-red);
+        }
+
+        .toast-info strong {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-main);
+        }
+
+        .toast-info span {
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+
+        /* الشاشة الرئيسية للجمجمة */
+        .stage {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            background: radial-gradient(circle at center, #1a0505 0%, #030305 80%);
+            animation: screenShake 0.15s infinite ease-in-out alternate;
+        }
+
+        @keyframes screenShake {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(-2px, 3px) rotate(-0.5deg); }
+            50% { transform: translate(3px, -1px) rotate(0.5deg); }
+            75% { transform: translate(-1px, -2px) rotate(-0.2deg); }
+            100% { transform: translate(2px, 2px) rotate(0.3deg); }
+        }
+
+        /* الحاوية الرسومية للجمجمة المتحركة */
+        .skull-container {
+            width: 220px;
+            height: 220px;
+            position: relative;
+            filter: drop-shadow(0 0 25px rgba(220, 38, 38, 0.6));
+            animation: floatAndGrow 3s infinite ease-in-out alternate;
+        }
+
+        @keyframes floatAndGrow {
+            0% { transform: scale(1) translateY(0); }
+            50% { transform: scale(1.15) translateY(-15px); }
+            100% { transform: scale(1.3) translateY(10px); }
+        }
+
+        .skull-svg {
+            width: 100%;
+            height: 100%;
+            fill: var(--skull-color);
+            transition: all 0.3s ease;
+        }
+
+        /* العينان المضيئتان */
+        .eye {
+            fill: #000;
+            animation: eyeGlow 1s infinite alternate;
+        }
+
+        @keyframes eyeGlow {
+            0% { fill: #000000; }
+            100% { fill: #dc2626; }
+        }
+
+        /* حركية الفك للضحك والابتسام */
+        .jaw {
+            transform-origin: 50% 70%;
+            animation: laughJaw 0.3s infinite alternate ease-in-out;
+        }
+
+        @keyframes laughJaw {
+            0% { transform: translateY(0) rotate(0deg); }
+            100% { transform: translateY(12px) rotate(-3deg); }
+        }
+
+        .monster-text {
+            margin-top: 30px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #ef4444;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(239, 68, 68, 0.7);
+            animation: textGlitch 0.2s infinite;
+        }
+
+        @keyframes textGlitch {
+            0% { opacity: 1; transform: skewX(0deg); }
+            50% { opacity: 0.8; transform: skewX(-10deg); }
+            100% { opacity: 1; transform: skewX(5deg); }
+        }
+    </style>
+</head>
+<body>
+
+<div id="notification-wall"></div>
+
+<div class="stage">
+    <div class="skull-container">
+        <svg class="skull-svg" viewBox="0 0 100 100">
+            <!-- هيكل الجمجمة -->
+            <path d="M50 10 C 25 10, 15 30, 15 50 C 15 65, 25 70, 30 75 L 30 80 C 30 85, 35 88, 40 88 L 60 88 C 65 88, 70 85, 70 80 L 70 75 C 75 70, 85 65, 85 50 C 85 30, 75 10, 50 10 Z" />
+            
+            <!-- محجر العينين -->
+            <circle class="eye" cx="35" cy="45" r="9" />
+            <circle class="eye" cx="65" cy="45" r="9" />
+            
+            <!-- تجويف الأنف -->
+            <polygon points="50,55 45,63 55,63" fill="#000" />
+            
+            <!-- الفك والأسنان المبتسمة والضاحكة -->
+            <g class="jaw">
+                <path d="M 32 72 Q 50 82 68 72 Z" fill="#000" />
+                <!-- الأسنان -->
+                <rect x="36" y="71" width="4" height="6" fill="#fff" />
+                <rect x="42" y="72" width="4" height="7" fill="#fff" />
+                <rect x="48" y="72" width="4" height="7" fill="#fff" />
+                <rect x="54" y="72" width="4" height="7" fill="#fff" />
+                <rect x="60" y="71" width="4" height="6" fill="#fff" />
+            </g>
+        </svg>
+    </div>
+
+    <div class="monster-text" id="statusText">جاري الاتصال...</div>
+</div>
+
+<script>
+    const contacts = [
+        "منير الفاشل يراقبك",
+        "اتصال مجهول...",
+        "تم الكشف عن موقعك",
+        "مكالمة طارئة لم يرد عليها",
+        "تحذير نظام: اختراق كامل",
+        "منير الفاشل يتصل بك الان"
+    ];
+
+    let audioCtx = null;
+
+    // توليد أصوات الرنين والضحك التركيبي
+    function playHorrorSound() {
+        try {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            
+            // صوت رنين مضطرب
+            function ring() {
+                if (!audioCtx) return;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(120, audioCtx.currentTime + 0.4);
+                
+                gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+                
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.4);
+            }
+
+            setInterval(ring, 600);
+        } catch (e) {}
+    }
+
+    // إضافة إشعارات مكثفة تملأ الشاشة
+    function addNotification(text) {
+        const wall = document.getElementById('notification-wall');
+        const toast = document.createElement('div');
+        toast.className = 'spooky-toast';
+        
+        toast.innerHTML = `
+            <div class="toast-info">
+                <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+                <div>
+                    <strong>${text}</strong>
+                    <span>تنبيه عاجل</span>
+                </div>
+            </div>
+        `;
+
+        wall.appendChild(toast);
+    }
+
+    // التشغيل المباشر عند الفتح
+    window.addEventListener('load', () => {
+        playHorrorSound();
+
+        // إغراق الشاشة بالإشعارات
+        let delay = 200;
+        for (let i = 0; i < 15; i++) {
+            const msg = contacts[i % contacts.length];
+            setTimeout(() => {
+                addNotification(msg);
+            }, delay);
+            delay += 400;
+        }
+
+        // تغيير نص الحالة لتجسيد الوحشية
+        const statusEl = document.getElementById('statusText');
+        const phrases = ["هو يبتسم لك...", "لا يمكنك الإغلاق!", "منير الفاشل معك...", "مكالمة مستمرة..."];
+        let pIndex = 0;
+        setInterval(() => {
+            statusEl.innerText = phrases[pIndex % phrases.length];
+            pIndex++;
+        }, 1500);
+    });
+
+    // تفعيل الصوت عند أي تفاعل لمسي/كبس بالماوس
+    window.addEventListener('click', () => { if (audioCtx) audioCtx.resume(); }, { once: true });
+    window.addEventListener('touchstart', () => { if (audioCtx) audioCtx.resume(); }, { once: true });
+</script>
+
+</body>
+</html>
